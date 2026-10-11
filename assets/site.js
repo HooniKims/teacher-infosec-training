@@ -1,7 +1,10 @@
 const v=document.getElementById('film');const cfg=window.TRAINING_VIDEO||{};
 const attach=src=>{if(!/\.m3u8($|\?)/.test(src)||v.canPlayType('application/vnd.apple.mpegurl')){v.src=src;return;}
-const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';s.onload=()=>{if(window.Hls&&Hls.isSupported()){const h=new Hls({capLevelToPlayerSize:true});h.loadSource(src);h.attachMedia(v);}else v.src=src;};document.head.appendChild(s);};
-if(cfg.src){attach(cfg.src);if(cfg.poster)v.poster=cfg.poster;if(cfg.captions){const t=document.createElement('track');Object.assign(t,{kind:'subtitles',srclang:'ko',label:'한국어',src:cfg.captions,default:true});v.appendChild(t);}document.getElementById('pending').hidden=true;}else{v.hidden=true;}
+const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';s.onerror=()=>{v.src=src;};s.onload=()=>{if(window.Hls&&Hls.isSupported()){const h=new Hls({capLevelToPlayerSize:true});h.loadSource(src);h.attachMedia(v);h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail();});}else v.src=src;};document.head.appendChild(s);};
+const pending=document.getElementById('pending');const fail=()=>{pending.hidden=false;};
+// 휴대폰에서는 영상에 들어간 자막이 작아서, 플레이어 자막(VTT)을 기본으로 켭니다.
+const small=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+if(cfg.src){attach(cfg.src);if(cfg.poster)v.poster=cfg.poster;if(cfg.captions){const t=document.createElement('track');Object.assign(t,{kind:'subtitles',srclang:'ko',label:'한국어',src:cfg.captions,default:small});v.appendChild(t);if(small)v.addEventListener('loadedmetadata',()=>{for(const tt of v.textTracks)tt.mode='showing';},{once:true});}v.addEventListener('error',fail);}else{v.hidden=true;fail();}
 const seek=t=>{if(!cfg.src)return;v.currentTime=Number(t);v.play();document.getElementById('watch').scrollIntoView({behavior:'smooth'});};
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>seek(b.dataset.t)));
 const chaps=[...document.querySelectorAll('.chap')];v.addEventListener('timeupdate',()=>{let on=null;for(const c of chaps)if(v.currentTime>=Number(c.dataset.t))on=c;chaps.forEach(c=>c.classList.toggle('on',c===on));});
