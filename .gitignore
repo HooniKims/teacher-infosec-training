@@ -1,3 +1,4 @@
 .DS_Store
 .vercel
 media/*.mp4
+.env*
