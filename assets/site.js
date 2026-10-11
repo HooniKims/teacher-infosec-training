@@ -1,0 +1,10 @@
+const v=document.getElementById('film');const cfg=window.TRAINING_VIDEO||{};
+if(cfg.src){v.src=cfg.src;if(cfg.poster)v.poster=cfg.poster;if(cfg.captions){const t=document.createElement('track');Object.assign(t,{kind:'subtitles',srclang:'ko',label:'한국어',src:cfg.captions,default:true});v.appendChild(t);}document.getElementById('pending').hidden=true;}else{v.hidden=true;}
+const seek=t=>{if(!cfg.src)return;v.currentTime=Number(t);v.play();document.getElementById('watch').scrollIntoView({behavior:'smooth'});};
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>seek(b.dataset.t)));
+const chaps=[...document.querySelectorAll('.chap')];v.addEventListener('timeupdate',()=>{let on=null;for(const c of chaps)if(v.currentTime>=Number(c.dataset.t))on=c;chaps.forEach(c=>c.classList.toggle('on',c===on));});
+document.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{const a=document.getElementById('ans');a.hidden=false;a.innerHTML=b.dataset.a==='no'?'<b>맞아요.</b> 이름을 지워도 학년·반, 날짜, 상황을 함께 보면 누구 이야기인지 알 수 있습니다. 실제 기록 대신 필요한 질문만 새로 써 주세요.':'<b>다시 생각해 보세요.</b> 이름 말고도 학년·반, 상담 날짜, 특별한 상황으로 학생을 알아볼 수 있습니다.';}));
+const boxes=[...document.querySelectorAll('.check input')];const KEY='infosec-check-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const update=()=>{const n=boxes.filter(b=>b.checked).length;document.getElementById('bar').style.width=n/boxes.length*100+'%';document.getElementById('score').textContent=`${boxes.length}개 중 ${n}개 실천 중`+(n===boxes.length?' — 완벽해요!':'');try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(boxes.map(b=>[b.dataset.k,b.checked]))))}catch(e){}};
+boxes.forEach(b=>{b.checked=!!saved[b.dataset.k];b.addEventListener('change',update)});update();
