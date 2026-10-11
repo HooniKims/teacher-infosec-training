@@ -1,5 +1,7 @@
 const v=document.getElementById('film');const cfg=window.TRAINING_VIDEO||{};
-if(cfg.src){v.src=cfg.src;if(cfg.poster)v.poster=cfg.poster;if(cfg.captions){const t=document.createElement('track');Object.assign(t,{kind:'subtitles',srclang:'ko',label:'한국어',src:cfg.captions,default:true});v.appendChild(t);}document.getElementById('pending').hidden=true;}else{v.hidden=true;}
+const attach=src=>{if(!/\.m3u8($|\?)/.test(src)||v.canPlayType('application/vnd.apple.mpegurl')){v.src=src;return;}
+const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';s.onload=()=>{if(window.Hls&&Hls.isSupported()){const h=new Hls({capLevelToPlayerSize:true});h.loadSource(src);h.attachMedia(v);}else v.src=src;};document.head.appendChild(s);};
+if(cfg.src){attach(cfg.src);if(cfg.poster)v.poster=cfg.poster;if(cfg.captions){const t=document.createElement('track');Object.assign(t,{kind:'subtitles',srclang:'ko',label:'한국어',src:cfg.captions,default:true});v.appendChild(t);}document.getElementById('pending').hidden=true;}else{v.hidden=true;}
 const seek=t=>{if(!cfg.src)return;v.currentTime=Number(t);v.play();document.getElementById('watch').scrollIntoView({behavior:'smooth'});};
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>seek(b.dataset.t)));
 const chaps=[...document.querySelectorAll('.chap')];v.addEventListener('timeupdate',()=>{let on=null;for(const c of chaps)if(v.currentTime>=Number(c.dataset.t))on=c;chaps.forEach(c=>c.classList.toggle('on',c===on));});
